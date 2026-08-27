@@ -87,6 +87,7 @@ it('assembles the shipped Web catalog, file-reference guidance, retry policy, an
       "retryableCodes": [
         "EMPTY_RESPONSE",
         "REASONING_PASSBACK",
+        "CONTENT_FILTER",
         "RATE_LIMIT",
         "SERVER",
         "TIMEOUT",
@@ -121,6 +122,7 @@ it('assembles the shipped Web catalog, file-reference guidance, retry policy, an
       "retryableCodes": [
         "EMPTY_RESPONSE",
         "REASONING_PASSBACK",
+        "CONTENT_FILTER",
         "RATE_LIMIT",
         "SERVER",
         "TIMEOUT",

@@ -47,6 +47,7 @@ pnpm dsh --profile headless "test provider recovery"
 | `origin_timeout_524` | 以 HTML 形式（无 JSON 正文）返回类 Cloudflare 的 524 源站超时页面 |
 | `success` / `slow_success` / `reasoning_success` | 流式发送完整文本响应，可选延迟或先发送 reasoning |
 | `tool_call_success` / `max_tokens` | 以工具调用或结束原因 `length` 完成 |
+| `content_filter` | 流式发送部分文本，然后以 `content_filter` 结束原因停止 |
 | `wrong_content_type` | 以 `application/json` 内容类型发送有效 SSE 正文 |
 | `random` | 按带权重的种子随机选择具体请求行为 |
 

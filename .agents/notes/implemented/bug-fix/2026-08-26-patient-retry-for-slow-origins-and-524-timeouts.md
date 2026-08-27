@@ -20,6 +20,8 @@ The shared bounded normal default becomes twenty retries after the first request
 
 A provider `Retry-After` beyond `maxDelayMs` is now capped at the policy maximum and retried, in both modes, instead of making normal mode delegate. `maxDelayMs` is the harness's own patience cap; an over-cap provider instruction (the gateway's generic 524 directive) must not silence the configured retry budget. The retry waits the full cap and attempts again, so a 524 with `Retry-After: 120` under a 60-second cap retries every 60 seconds.
 
+`CONTENT_FILTER` joins the shared default retryable set. A model response stopped by the provider's content filter produces no committed durable content, so a retry is safe: the replayed request re-runs the same prompt, and the filter may pass on a subsequent attempt. `mapFinishReason` maps the `content_filter` wire finish to the canonical `CONTENT_FILTER` code instead of the generic uppercased fallback.
+
 ## Alternatives considered
 
 - **Retry the 524 as `SERVER`.** It already did — the failure was never a classification miss. The problem was the budget, not the code, so this alone changes nothing.

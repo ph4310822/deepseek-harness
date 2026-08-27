@@ -86,6 +86,7 @@
 - `QUOTA_EXCEEDED_CODE`：帐户配额、余额、点数、预算或用量限制耗尽时使用的非暂时性提供方无关 code。`isQuotaExceededError(detail)` 使这些失败与请求速率限制保持区分。
 - `EMPTY_RESPONSE_CODE`：两个适配器都使用的提供方无关 code，用于表示退化的提供方生成结果：一个未携带任何内容块的终止 `stop`。它会被分类为错误 finish（而非成功空消息），因为尝试未产生持久内容；`dsh-llm-retry` 默认重试它。
 - `REASONING_PASSBACK_CODE`：思考模式请求因历史中的工具调用轮次回放时缺少 `reasoning_content` 而被拒绝时使用的提供方无关 code。它位于默认可重试集合中，因为 DeepSeek 适配器的序列化会在工具调用轮次上保持该字段存在，因此重放的请求会重新序列化历史并正确成功。
+- `CONTENT_FILTER_CODE`：模型响应被提供方内容过滤器阻止时使用的提供方无关 code。该尝试未产生已提交的持久内容，因此 `dsh-llm-retry` 默认重试它；重放的请求会重新运行相同的提示，过滤器可能在后续尝试中通过。
 - `INVALID_CREDENTIAL_CODE`：已提供但无法使用的凭据所用的提供方无关 code——格式错误而非缺失，修复方式是改正已存储的值，而不是补充一个凭据，这正是它与 `MISSING_CREDENTIAL` 的区别。它被刻意排除在默认可重试集合之外：格式错误的凭据每次尝试都会以同样方式失败。`assertUsableApiKey(raw, pkg, ref)` 会以该 code 抛出 `LlmError`，是每个适配器判定已存储凭据不可用时共用的诊断。
 
 ### 真实适配器

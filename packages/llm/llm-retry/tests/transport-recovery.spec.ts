@@ -283,6 +283,30 @@ describe('bounded retry through the real DeepSeek HTTP/SSE adapter', () => {
     expect(finalAssistantText(agent)).toBe('recovered after origin timeout')
   })
 
+  it('retries a content_filter stop and recovers on the next request', async () => {
+    const server = await start(['content_filter', 'success'], {
+      apiKey: 'mock-key',
+      successText: 'recovered after content filter',
+    })
+    context = await harness(server.baseURL)
+    const agent = context.agentLoop.create(SessionId('wire-content-filter'), {
+      provider: 'deepseek-official',
+      model: 'mock-model',
+    })
+
+    await sendAndWait(context, agent)
+
+    expect(server.requests.map(record => record.behavior)).toEqual(['content_filter', 'success'])
+    expect(agent.session.events.filter(event => event.type === 'llm/retry')
+      .map(event => event.data.failure.code))
+      .toEqual(['CONTENT_FILTER'])
+    expect(agent.session.events.at(-1)).toMatchObject({
+      type: 'turn/end',
+      data: { reason: { kind: 'completed' } },
+    })
+    expect(finalAssistantText(agent)).toBe('recovered after content filter')
+  })
+
   it('stops after the configured transport retry budget is exhausted', async () => {
     const server = await start(['connection_reset', 'connection_reset', 'connection_reset'], {
       apiKey: 'mock-key',

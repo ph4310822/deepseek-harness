@@ -13,7 +13,7 @@ describe('provider retry policy', () => {
     expect(policy).toEqual({
       mode: 'normal',
       maxRetries: 20,
-      retryableCodes: ['EMPTY_RESPONSE', 'REASONING_PASSBACK', 'RATE_LIMIT', 'SERVER', 'TIMEOUT', 'TRANSPORT'],
+      retryableCodes: ['EMPTY_RESPONSE', 'REASONING_PASSBACK', 'CONTENT_FILTER', 'RATE_LIMIT', 'SERVER', 'TIMEOUT', 'TRANSPORT'],
       initialDelayMs: 500,
       maxDelayMs: 60_000,
       jitterRatio: 0.1,

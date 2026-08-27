@@ -59,6 +59,16 @@ export const INVALID_CREDENTIAL_CODE = 'INVALID_CREDENTIAL'
  */
 export const REASONING_PASSBACK_CODE = 'REASONING_PASSBACK'
 
+/**
+ * Canonical provider-neutral code for a model response that was stopped by the
+ * provider's content filter. The model produced output that was flagged, and
+ * the stream ended with a `content_filter` finish reason rather than a normal
+ * completion. The attempt produced no committed durable content, so retrying
+ * is safe: the replayed request re-runs the same prompt, and the filter may
+ * pass on a subsequent attempt.
+ */
+export const CONTENT_FILTER_CODE = 'CONTENT_FILTER'
+
 /** Structured codes and plain phrases that explicitly name a context bound being exceeded. */
 const STRUCTURED_CONTEXT_OVERFLOW = new RegExp(
   String.raw`(?:^|[^a-z0-9])context[\s_-](?:length|window)[\s_-]`

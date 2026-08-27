@@ -38,6 +38,7 @@ export const MOCK_LLM_BEHAVIORS = [
   'reasoning_success',
   'tool_call_success',
   'max_tokens',
+  'content_filter',
   'slow_success',
   'random',
 ] as const
@@ -604,6 +605,20 @@ async function runBehavior(
     case 'max_tokens':
       openSse(response)
       await completeText(options, record, response, 'length', 0)
+      return
+    case 'content_filter':
+      // Stream partial text, then end with the content_filter finish reason;
+      // the adapter translates it to the retryable CONTENT_FILTER error.
+      openSse(response)
+      for (const chunk of splitText(options.partialText ?? 'filtered partial output', options.chunkSize)) {
+        writeSse(record, response, {
+          choices: [{ index: 0, delta: { content: chunk }, finish_reason: null }],
+        })
+      }
+      writeSse(record, response, terminalChunk('content_filter', 0))
+      writeDone(record, response)
+      response.end()
+      finishRecord(options, record, 'completed')
       return
     case 'slow_success':
       openSse(response)

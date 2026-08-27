@@ -47,6 +47,7 @@ The repository script writes JSONL to stdout: a `ready` record carries the `/v1`
 | `origin_timeout_524` | Return a Cloudflare-style 524 origin-timeout page as HTML (no JSON body) |
 | `success` / `slow_success` / `reasoning_success` | Stream a complete text response, optionally delayed or preceded by reasoning |
 | `tool_call_success` / `max_tokens` | Complete with a tool call or `length` finish |
+| `content_filter` | Stream partial text, then stop with the `content_filter` finish reason |
 | `wrong_content_type` | Send a valid SSE body under `application/json` |
 | `random` | Select a concrete request behavior from weighted seeded randomness |
 

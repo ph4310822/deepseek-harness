@@ -20,6 +20,8 @@ Status: implemented
 
 超过 `maxDelayMs` 的提供方 `Retry-After` 现在会在两种模式下被截断到策略上限并重试，而不是让 normal 模式委托。`maxDelayMs` 是 harness 自己的耐心上限；超上限的提供方指令（网关通用的 524 指令）不得关闭已配置的重试预算。重试会等待完整上限后再次尝试，因此 60 秒上限下的 `Retry-After: 120` 每 60 秒重试一次。
 
+`CONTENT_FILTER` 加入共享的默认可重试集合。模型响应被提供方内容过滤器阻止时不会产生已提交的持久内容，因此重试是安全的：重放的请求会重新运行相同的提示，过滤器可能在后续尝试中通过。`mapFinishReason` 把 `content_filter` 协议结束映射为规范 `CONTENT_FILTER` code，而不是通用的大写回退。
+
 ## Alternatives considered
 
 - **把 524 作为 `SERVER` 重试。** 它本来就是这样做的——问题从来不是归类错误，而是预算不足，因此仅此一处改动不会改变任何行为。

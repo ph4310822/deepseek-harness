@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BlockAssembler, EMPTY_RESPONSE_CODE, LlmError } from '@deepseek-ai/dsh-llm'
+import { BlockAssembler, CONTENT_FILTER_CODE, EMPTY_RESPONSE_CODE, LlmError } from '@deepseek-ai/dsh-llm'
 import type { StreamChunk } from '@deepseek-ai/dsh-llm'
 import { DONE } from '../src/sse.ts'
 import { mapFinishReason, mapUsage, translate } from '../src/translate.ts'
@@ -270,8 +270,15 @@ describe('mapFinishReason', () => {
     expect(mapFinishReason(wire)).toEqual(expected)
   })
 
-  it.each(['content_filter', 'insufficient_system_resource', 'mystery_reason'])(
-    'maps %s to an error kind with the wire code',
+  it('maps content_filter to the canonical retryable CONTENT_FILTER code', () => {
+    expect(mapFinishReason('content_filter')).toEqual({
+      kind: 'error',
+      failure: { message: 'model stopped: content_filter', code: CONTENT_FILTER_CODE },
+    })
+  })
+
+  it.each(['insufficient_system_resource', 'mystery_reason'])(
+    'maps %s to an error kind with the uppercased wire code',
     (wire) => {
       expect(mapFinishReason(wire)).toEqual({
         kind: 'error',

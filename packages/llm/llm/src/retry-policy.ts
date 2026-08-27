@@ -9,7 +9,7 @@
 
 import z from '@deepseek-ai/schemastery'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import { EMPTY_RESPONSE_CODE, REASONING_PASSBACK_CODE } from './error.ts'
+import { CONTENT_FILTER_CODE, EMPTY_RESPONSE_CODE, REASONING_PASSBACK_CODE } from './error.ts'
 
 const DEFAULT_MAX_RETRIES = 20
 const DEFAULT_INITIAL_DELAY_MS = 500
@@ -18,6 +18,7 @@ const DEFAULT_JITTER_RATIO = 0.1
 const DEFAULT_RETRYABLE_CODES = Object.freeze([
   EMPTY_RESPONSE_CODE,
   REASONING_PASSBACK_CODE,
+  CONTENT_FILTER_CODE,
   'RATE_LIMIT',
   'SERVER',
   'TIMEOUT',
