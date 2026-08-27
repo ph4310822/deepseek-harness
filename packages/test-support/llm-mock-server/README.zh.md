@@ -43,6 +43,8 @@ pnpm dsh --profile headless "test provider recovery"
 | `malformed_json` / `malformed_event` | 发送无效 SSE JSON 或无效提供方分片形态 |
 | `rate_limit` / `server_error` / `service_unavailable` | 返回面向重试的 429/500/503 JSON 错误 |
 | `auth_error` / `invalid_request` / `context_overflow` / `quota_exceeded` | 返回终止性错误或需要单独恢复的提供方错误 |
+| `reasoning_passback_error` | 返回要求回放的工具调用轮次回传 `reasoning_content` 的思考模式 400 错误 |
+| `origin_timeout_524` | 以 HTML 形式（无 JSON 正文）返回类 Cloudflare 的 524 源站超时页面 |
 | `success` / `slow_success` / `reasoning_success` | 流式发送完整文本响应，可选延迟或先发送 reasoning |
 | `tool_call_success` / `max_tokens` | 以工具调用或结束原因 `length` 完成 |
 | `wrong_content_type` | 以 `application/json` 内容类型发送有效 SSE 正文 |

@@ -137,6 +137,27 @@ describe('serializeMessages', () => {
     }])
   })
 
+  it('keeps reasoning_content present on tool-call turns that recorded no reasoning', () => {
+    // A turn made while thinking was off carries no reasoning block; replayed
+    // under a later thinking-enabled request, DeepSeek rejects the history
+    // unless the tool-call turn still carries the field, so it serializes as "".
+    const wire = serializeMessages([
+      createMessage({
+        role: 'assistant',
+        content: [
+          { type: 'tool-call', id: CallId('call-2'), name: 'get_time', arguments: '{"tz":"UTC"}' },
+        ],
+        source: { kind: 'plugin', plugin: 'test' },
+      }),
+    ])
+    expect(wire).toEqual([{
+      role: 'assistant',
+      content: '',
+      reasoning_content: '',
+      tool_calls: [{ id: 'call-2', type: 'function', function: { name: 'get_time', arguments: '{"tz":"UTC"}' } }],
+    }])
+  })
+
   it('serializes parallel tool calls in order', () => {
     const wire = serializeMessages([
       createMessage({

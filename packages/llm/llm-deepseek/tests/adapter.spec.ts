@@ -11,6 +11,7 @@ import LlmRuntime, { CallId, createUserMessage,
   LlmError,
   ProviderRequestId,
   QUOTA_EXCEEDED_CODE,
+  REASONING_PASSBACK_CODE,
   ReasoningEffortId,
   userAgent,
 } from '@deepseek-ai/dsh-llm'
@@ -1232,6 +1233,23 @@ describe('DeepSeekAdapter against a mock server', () => {
     expect(httpErrorCode(400, { message: 'invalid input: temperature exceeds maximum allowed value' }))
       .toBe('INVALID_REQUEST')
     expect(httpErrorCode(413, { code: 'context_length_exceeded' })).toBe('INVALID_REQUEST')
+  })
+
+  it('classifies the thinking-mode reasoning passback 400 as retryable', () => {
+    expect(httpErrorCode(400, { message: 'The `reasoning_content` in the thinking mode must be passed back to the API.' }))
+      .toBe(REASONING_PASSBACK_CODE)
+    expect(httpErrorCode(400, { message: 'The `reasoning_content` in the thinking mode must be passed back to the API.', code: 'invalid_request_error' }))
+      .toBe(REASONING_PASSBACK_CODE)
+    expect(httpErrorCode(400, { message: 'invalid input: temperature exceeds maximum allowed value' }))
+      .toBe('INVALID_REQUEST')
+  })
+
+  it('classifies a Cloudflare origin-timeout 524 as the retryable TIMEOUT code', () => {
+    expect(httpErrorCode(524)).toBe('TIMEOUT')
+    expect(httpErrorCode(524, { message: 'origin did not respond' })).toBe('TIMEOUT')
+    // Other 5xx responses stay SERVER.
+    expect(httpErrorCode(500)).toBe('SERVER')
+    expect(httpErrorCode(503)).toBe('SERVER')
   })
 
   it('distinguishes terminal quota exhaustion from transient HTTP 429 throttling', () => {

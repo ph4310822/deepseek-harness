@@ -12,7 +12,7 @@ That endpoint is not the only one this adapter serves. `Config.baseURL` points i
 
 ## Decision
 
-`serializeAssistant` emits `reasoning_content` for every assistant turn whose content carried reasoning, independent of tool calls. An absent reasoning block still emits no field, so a non-thinking turn is unchanged.
+`serializeAssistant` emits `reasoning_content` for every assistant turn whose content carried reasoning, independent of tool calls. An absent reasoning block emits no field on turns without tool calls, so a non-thinking turn is unchanged; a tool-call turn with no recorded reasoning emits the field as `""` so the history stays accepted under a later thinking-enabled request (see [auto-retry](2026-08-26-deepseek-reasoning-passback-auto-retry.md)).
 
 The replayed text is byte-exact with what the provider streamed: `translate.ts` accumulates the whole `reasoning_content` channel of one response into a single reasoning block, so the join in `serializeAssistant` concatenates one member and a hash taken over the replay matches a hash taken over the original delivery.
 
@@ -30,4 +30,4 @@ Every reasoned tool-call-free turn now costs its chain of thought in input token
 
 ## Testing
 
-`tests/serialize.spec.ts` pins all three assistant shapes: reasoning beside text with no tool call, reasoning beside a tool call, and a reasoning-only turn whose content stays `""`. Turns carrying no reasoning keep emitting no field, which the content-less and tool-call-only cases cover.
+`tests/serialize.spec.ts` pins all three assistant shapes: reasoning beside text with no tool call, reasoning beside a tool call, and a reasoning-only turn whose content stays `""`. Turns carrying no reasoning emit the field only when they carry tool calls (as `""`), which the tool-call-only case covers.

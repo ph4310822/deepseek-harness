@@ -81,11 +81,12 @@ it('assembles the shipped Web catalog, file-reference guidance, retry policy, an
     {
       "initialDelayMs": 500,
       "jitterRatio": 0.1,
-      "maxDelayMs": 10000,
-      "maxRetries": 5,
+      "maxDelayMs": 60000,
+      "maxRetries": 20,
       "mode": "normal",
       "retryableCodes": [
         "EMPTY_RESPONSE",
+        "REASONING_PASSBACK",
         "RATE_LIMIT",
         "SERVER",
         "TIMEOUT",
@@ -100,7 +101,7 @@ it('assembles the shipped Web catalog, file-reference guidance, retry policy, an
     {
       "initialDelayMs": 500,
       "jitterRatio": 0.1,
-      "maxDelayMs": 10000,
+      "maxDelayMs": 60000,
       "mode": "always",
     }
   `)
@@ -114,11 +115,12 @@ it('assembles the shipped Web catalog, file-reference guidance, retry policy, an
     {
       "initialDelayMs": 500,
       "jitterRatio": 0.1,
-      "maxDelayMs": 10000,
-      "maxRetries": 5,
+      "maxDelayMs": 60000,
+      "maxRetries": 20,
       "mode": "normal",
       "retryableCodes": [
         "EMPTY_RESPONSE",
+        "REASONING_PASSBACK",
         "RATE_LIMIT",
         "SERVER",
         "TIMEOUT",
@@ -130,7 +132,7 @@ it('assembles the shipped Web catalog, file-reference guidance, retry policy, an
     {
       "initialDelayMs": 500,
       "jitterRatio": 0.1,
-      "maxDelayMs": 10000,
+      "maxDelayMs": 60000,
       "mode": "always",
     }
   `)

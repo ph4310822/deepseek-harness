@@ -30,6 +30,8 @@ export const MOCK_LLM_BEHAVIORS = [
   'service_unavailable',
   'auth_error',
   'invalid_request',
+  'reasoning_passback_error',
+  'origin_timeout_524',
   'context_overflow',
   'quota_exceeded',
   'success',
@@ -541,6 +543,28 @@ async function runBehavior(
       return
     case 'invalid_request':
       httpError(options, record, response, 400, 'mock invalid request', 'invalid_request')
+      return
+    case 'reasoning_passback_error':
+      httpError(
+        options,
+        record,
+        response,
+        400,
+        'The `reasoning_content` in the thinking mode must be passed back to the API.',
+        'invalid_request_error',
+      )
+      return
+    case 'origin_timeout_524':
+      // Cloudflare serves its 524 origin-timeout page as HTML, not JSON; the
+      // adapter must still classify the status and retry despite the non-JSON
+      // body. The Retry-After mirrors what api.b.ai's gateway serves with 524
+      // and exercises the policy's over-cap provider-delay capping.
+      response.writeHead(524, {
+        'content-type': 'text/html',
+        'retry-after': '120',
+      })
+      response.end('<html><body><h1>Error 524: A timeout occurred</h1></body></html>')
+      finishRecord(options, record, 'completed')
       return
     case 'context_overflow':
       httpError(

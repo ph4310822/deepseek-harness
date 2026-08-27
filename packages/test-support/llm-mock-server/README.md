@@ -43,6 +43,8 @@ The repository script writes JSONL to stdout: a `ready` record carries the `/v1`
 | `malformed_json` / `malformed_event` | Send invalid SSE JSON or an invalid provider chunk shape |
 | `rate_limit` / `server_error` / `service_unavailable` | Return retry-oriented 429/500/503 JSON errors |
 | `auth_error` / `invalid_request` / `context_overflow` / `quota_exceeded` | Return terminal or separately recovered provider errors |
+| `reasoning_passback_error` | Return the thinking-mode 400 requiring `reasoning_content` passback on replayed tool-call turns |
+| `origin_timeout_524` | Return a Cloudflare-style 524 origin-timeout page as HTML (no JSON body) |
 | `success` / `slow_success` / `reasoning_success` | Stream a complete text response, optionally delayed or preceded by reasoning |
 | `tool_call_success` / `max_tokens` | Complete with a tool call or `length` finish |
 | `wrong_content_type` | Send a valid SSE body under `application/json` |

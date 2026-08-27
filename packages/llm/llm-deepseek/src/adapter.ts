@@ -8,7 +8,7 @@
  * @module dsh-llm-deepseek/adapter
  */
 
-import { attributionHeaders, contentHasImage, CONTEXT_WINDOW_EXCEEDED_CODE, isContextWindowExceededError, isQuotaExceededError, LlmAdapter, LlmError, offloadRequestImagesWithPolicy, ProviderRequestId, QUOTA_EXCEEDED_CODE, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { attributionHeaders, contentHasImage, CONTEXT_WINDOW_EXCEEDED_CODE, isContextWindowExceededError, isQuotaExceededError, LlmAdapter, LlmError, offloadRequestImagesWithPolicy, ProviderRequestId, QUOTA_EXCEEDED_CODE, REASONING_PASSBACK_CODE, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
 import type {
   ContentBlock,
   GenerateOptions,
@@ -324,6 +324,9 @@ function requestId(headers: Headers): ReturnType<typeof ProviderRequestId> | und
   return value === null || value.length === 0 ? undefined : ProviderRequestId(value)
 }
 
+/** DeepSeek thinking-mode wording for a replayed tool-call turn missing its reasoning. */
+const REASONING_PASSBACK_RE = /\breasoning_content\b[^\n]{0,120}\bmust be passed back\b/i
+
 /**
  * Map an HTTP status to a stable LlmError code.
  * @param status - status of a non-2xx provider response.
@@ -338,8 +341,14 @@ export function httpErrorCode(status: number, error?: WireError['error']): strin
   if (status === 429) return 'RATE_LIMIT'
   if (status === 400) {
     if (isContextWindowExceededError(detail)) return CONTEXT_WINDOW_EXCEEDED_CODE
+    if (REASONING_PASSBACK_RE.test(detail)) return REASONING_PASSBACK_CODE
     return 'INVALID_REQUEST'
   }
+  // Cloudflare's 524 is an origin timeout: the gateway reached the origin but
+  // the origin produced no response within the gateway window. It is a
+  // timeout, not a generic server fault, so it maps to the canonical
+  // retryable TIMEOUT code and waits through the same backoff.
+  if (status === 524) return 'TIMEOUT'
   if (status >= 500) return 'SERVER'
   return `HTTP_${status}`
 }

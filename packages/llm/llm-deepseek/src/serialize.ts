@@ -225,8 +225,11 @@ function serializeAssistant(message: Message): WireMessage {
     // (guides/thinking_mode.mdx) requires it on tool-call turns and ignores it
     // elsewhere; a gateway re-encoding the conversation for another vendor
     // recovers that turn's upstream thinking signature by hashing this exact
-    // text, which a tool-call-free turn carries nowhere else.
-    ...reasoning.length > 0 ? { reasoning_content: reasoning } : {},
+    // text, which a tool-call-free turn carries nowhere else. A tool-call turn
+    // that recorded no reasoning (made while thinking was off, later replayed
+    // under thinking) still carries the field as "" — DeepSeek rejects the
+    // history outright when it is absent.
+    ...(reasoning.length > 0 || toolCalls.length > 0 ? { reasoning_content: reasoning } : {}),
     ...toolCalls.length > 0 ? { tool_calls: toolCalls } : {},
   }
 }

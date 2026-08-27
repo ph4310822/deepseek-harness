@@ -47,6 +47,18 @@ export const EMPTY_RESPONSE_CODE = 'EMPTY_RESPONSE'
  */
 export const INVALID_CREDENTIAL_CODE = 'INVALID_CREDENTIAL'
 
+/**
+ * Canonical provider-neutral code for a thinking-mode request rejected because
+ * a historical assistant tool-call turn was replayed without its
+ * `reasoning_content`. DeepSeek's thinking mode requires the field on every
+ * tool-call turn; a turn recorded without reasoning (e.g. made while thinking
+ * was off, later replayed under thinking) fails identically until the replay
+ * carries the field. The provider wording is stable enough to classify, and
+ * the retry is safe: a replayed request re-serializes the conversation, so
+ * the adapter's passback repair turns the retry into a success.
+ */
+export const REASONING_PASSBACK_CODE = 'REASONING_PASSBACK'
+
 /** Structured codes and plain phrases that explicitly name a context bound being exceeded. */
 const STRUCTURED_CONTEXT_OVERFLOW = new RegExp(
   String.raw`(?:^|[^a-z0-9])context[\s_-](?:length|window)[\s_-]`

@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-08-26-deepseek-reasoning-passback-auto-retry.md
+2026-08-26-deepseek-reasoning-passback-auto-retry.md: 47a9b0770e0f208aef8649a089daf6510a18ed04
+2026-08-26-deepseek-reasoning-passback-auto-retry.zh.md: 4bab0c552e9e67d715ae663f6e99a095c7ed6692

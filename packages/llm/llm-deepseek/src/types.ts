@@ -89,7 +89,9 @@ export interface WireAssistantMessage {
   content: string | null
   /**
    * CoT passback, present on every turn whose assistant content carried
-   * reasoning. REQUIRED on tool-call turns in thinking mode (see
+   * reasoning, and as "" on tool-call turns that recorded none (DeepSeek
+   * rejects a tool-call turn without the field when thinking is enabled).
+   * REQUIRED on tool-call turns in thinking mode (see
    * guides/thinking_mode.mdx § Tool Calls); DeepSeek ignores it elsewhere,
    * while a gateway re-encoding for another vendor recovers that turn's
    * thinking signature by hashing it.

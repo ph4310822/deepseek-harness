@@ -12,7 +12,7 @@ Status: implemented
 
 ## Decision
 
-`serializeAssistant` 对每个内容携带推理的 assistant 轮次都发出 `reasoning_content`，与是否有工具调用无关。没有推理块时仍然不发出该字段，因此非思考轮次的行为不变。
+`serializeAssistant` 对每个内容携带推理的 assistant 轮次都发出 `reasoning_content`，与是否有工具调用无关。没有推理块时，不含工具调用的轮次仍然不发出该字段，因此非思考轮次的行为不变；没有记录推理的工具调用轮次则将该字段作为 `""` 发出，以便在之后启用思考的请求下历史仍被接受（参见[自动重试](2026-08-26-deepseek-reasoning-passback-auto-retry.zh.md)）。
 
 回放文本与提供方流式下发的内容逐字一致：`translate.ts` 会把一次响应的整个 `reasoning_content` 通道累积进单个推理块，因此 `serializeAssistant` 中的拼接只连接一个成员，对回放取的哈希与对原始下发取的哈希相同。
 
@@ -30,4 +30,4 @@ Status: implemented
 
 ## Testing
 
-`tests/serialize.spec.ts` 固定了三种 assistant 形态：推理与文本并存且无工具调用、推理与工具调用并存、以及内容保持为 `""` 的纯推理轮次。不携带推理的轮次仍不发出该字段，由无内容与仅工具调用两种用例覆盖。
+`tests/serialize.spec.ts` 固定了三种 assistant 形态：推理与文本并存且无工具调用、推理与工具调用并存、以及内容保持为 `""` 的纯推理轮次。不携带推理的轮次仅在其携带工具调用时（作为 `""`）发出该字段，由仅工具调用用例覆盖。

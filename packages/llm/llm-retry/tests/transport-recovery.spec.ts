@@ -171,6 +171,43 @@ describe('bounded retry through the real DeepSeek HTTP/SSE adapter', () => {
     expect(finalAssistantText(agent)).toBe('recovered from empty')
   })
 
+  it('classifies a reasoning-passback 400 as retryable and re-serializes the tool-call turn on retry', async () => {
+    // The first request emits a tool call with no reasoning (thinking was off
+    // when the turn was recorded). The next request replays that turn and the
+    // provider rejects the history with the thinking-mode passback 400; the
+    // retried request re-serializes the conversation, so the replayed tool-call
+    // turn now carries `reasoning_content` and the request succeeds.
+    const server = await start(['tool_call_success', 'reasoning_passback_error', 'success'], {
+      apiKey: 'mock-key',
+      successText: 'recovered after passback',
+    })
+    context = await harness(server.baseURL)
+    const agent = context.agentLoop.create(SessionId('wire-passback'), {
+      provider: 'deepseek-official',
+      model: 'mock-model',
+    })
+
+    await sendAndWait(context, agent)
+
+    expect(server.requests.map(record => record.behavior))
+      .toEqual(['tool_call_success', 'reasoning_passback_error', 'success'])
+    expect(agent.session.events.filter(event => event.type === 'llm/retry')
+      .map(event => event.data.failure.code))
+      .toEqual(['REASONING_PASSBACK'])
+    const replayed = server.requests.at(-1)?.body as { messages?: readonly { role: string; tool_calls?: unknown }[] }
+    const toolCallTurn = replayed.messages?.find(message => message.role === 'assistant' && message.tool_calls !== undefined)
+    expect(toolCallTurn).toMatchObject({
+      role: 'assistant',
+      tool_calls: [{ type: 'function', function: { name: 'mock_tool' } }],
+    })
+    expect(toolCallTurn).toHaveProperty('reasoning_content', '')
+    expect(agent.session.events.at(-1)).toMatchObject({
+      type: 'turn/end',
+      data: { reason: { kind: 'completed' } },
+    })
+    expect(finalAssistantText(agent)).toBe('recovered after passback')
+  })
+
   it('exposes a clean partial EOF as non-default-retryable STREAM_CLOSED', async () => {
     const server = await start(['partial_eof', 'success'], {
       apiKey: 'mock-key',
@@ -217,6 +254,34 @@ describe('bounded retry through the real DeepSeek HTTP/SSE adapter', () => {
       .toEqual(['TIMEOUT'])
     expect(finalAssistantText(agent)).toBe('recovered after timeout')
   }, 10_000)
+
+  it('classifies a Cloudflare origin-timeout 524 as retryable and recovers on the next request', async () => {
+    // Cloudflare serves 524 as an HTML error page with Retry-After: 120; the
+    // adapter classifies the status as TIMEOUT, and the retry policy caps the
+    // over-cap provider delay at maxDelayMs and retries.
+    const server = await start(['origin_timeout_524', 'success'], {
+      apiKey: 'mock-key',
+      successText: 'recovered after origin timeout',
+    })
+    context = await harness(server.baseURL)
+    const agent = context.agentLoop.create(SessionId('wire-origin-timeout'), {
+      provider: 'deepseek-official',
+      model: 'mock-model',
+    })
+
+    await sendAndWait(context, agent)
+
+    expect(server.requests.map(record => record.behavior)).toEqual(['origin_timeout_524', 'success'])
+    const retryEvents = agent.session.events.filter(event => event.type === 'llm/retry')
+    expect(retryEvents.map(event => event.data.failure.code)).toEqual(['TIMEOUT'])
+    expect(retryEvents[0]?.data.failure.providerRetryAfterMs).toBe(120_000)
+    expect(retryEvents[0]?.data.delayMs).toBe(10)
+    expect(agent.session.events.at(-1)).toMatchObject({
+      type: 'turn/end',
+      data: { reason: { kind: 'completed' } },
+    })
+    expect(finalAssistantText(agent)).toBe('recovered after origin timeout')
+  })
 
   it('stops after the configured transport retry budget is exhausted', async () => {
     const server = await start(['connection_reset', 'connection_reset', 'connection_reset'], {

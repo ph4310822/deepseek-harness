@@ -194,12 +194,11 @@ export function apply(ctx: Context, config: Config = {}, internals: RetryInterna
     if (failure.providerRetryAfterMs !== undefined
       && Number.isFinite(failure.providerRetryAfterMs)
       && failure.providerRetryAfterMs > 0) {
-      if (failure.providerRetryAfterMs > policy.maxDelayMs) {
-        if (policy.mode === 'normal') return next()
-        delayMs = localDelay(policy, retry, random)
-      } else {
-        delayMs = failure.providerRetryAfterMs
-      }
+      // A provider Retry-After is a wait suggestion; the policy's maxDelayMs
+      // is the harness's own patience cap. A provider delay beyond the cap
+      // (e.g. a gateway's generic 524 directive) is capped, not a veto: the
+      // configured budget retries at its maximum rather than giving up.
+      delayMs = Math.min(failure.providerRetryAfterMs, policy.maxDelayMs)
     } else {
       delayMs = localDelay(policy, retry, random)
     }
