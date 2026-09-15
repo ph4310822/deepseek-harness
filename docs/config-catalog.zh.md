@@ -960,7 +960,7 @@ export interface Config {
   fileRefreshMarginSeconds?: number
   /** Oldest harness-owned files deleted before one quota-recovery upload retry (default 100). */
   fileQuotaCleanupBatch?: number
-  /** Provider-owned model-request retry policy; omission uses normal mode with twenty retries. */
+  /** Provider-owned model-request retry policy; omission uses normal mode with fifty retries. */
   retryPolicy?: RetryPolicyConfig
 }
 
@@ -1095,7 +1095,7 @@ export interface PiAiProviderProfile {
   requestImagePixelBudget?: number
   /** Raw encoded-byte cap for each deterministic inline request version. */
   requestImageMaxBytes?: number
-  /** Provider-owned model-request retry policy; omission uses normal mode with twenty retries. */
+  /** Provider-owned model-request retry policy; omission uses normal mode with fifty retries. */
   retryPolicy?: RetryPolicyConfig
 }
 

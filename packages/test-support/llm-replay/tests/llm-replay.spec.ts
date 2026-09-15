@@ -664,9 +664,9 @@ describe('installLlmReplay (through the real LlmRuntime)', () => {
     })
     expect(ctx.llm.providerRetryPolicy('empty')).toMatchObject({
       mode: 'normal',
-      maxRetries: 20,
+      maxRetries: 50,
       initialDelayMs: 500,
-      maxDelayMs: 60_000,
+      maxDelayMs: 600_000,
       jitterRatio: 0.1,
     })
     expect(await drain(ctx.llm.stream({ provider: 'deepseek', model: 'pro', messages: [] }))).toEqual(TEXT_CHUNKS)

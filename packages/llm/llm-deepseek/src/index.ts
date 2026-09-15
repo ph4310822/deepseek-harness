@@ -140,7 +140,7 @@ export interface Config {
   fileRefreshMarginSeconds?: number
   /** Oldest harness-owned files deleted before one quota-recovery upload retry (default 100). */
   fileQuotaCleanupBatch?: number
-  /** Provider-owned model-request retry policy; omission uses normal mode with twenty retries. */
+  /** Provider-owned model-request retry policy; omission uses normal mode with fifty retries. */
   retryPolicy?: RetryPolicyConfig
 }
 

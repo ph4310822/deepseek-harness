@@ -12,10 +12,10 @@ describe('provider retry policy', () => {
 
     expect(policy).toEqual({
       mode: 'normal',
-      maxRetries: 20,
+      maxRetries: 50,
       retryableCodes: ['EMPTY_RESPONSE', 'REASONING_PASSBACK', 'CONTENT_FILTER', 'RATE_LIMIT', 'SERVER', 'TIMEOUT', 'TRANSPORT'],
       initialDelayMs: 500,
-      maxDelayMs: 60_000,
+      maxDelayMs: 600_000,
       jitterRatio: 0.1,
     })
     expect(Object.isFrozen(policy)).toBe(true)
@@ -53,7 +53,7 @@ describe('provider retry policy', () => {
     expect(resolveRetryPolicy({ mode: 'always' }, 'provider.retryPolicy')).toEqual({
       mode: 'always',
       initialDelayMs: 500,
-      maxDelayMs: 60_000,
+      maxDelayMs: 600_000,
       jitterRatio: 0.1,
     })
     expect(RetryPolicySchema).toBeDefined()
@@ -69,7 +69,7 @@ describe('provider retry policy', () => {
     expect(resolveRetryPolicy(layered, 'provider.retryPolicy')).toEqual({
       mode: 'always',
       initialDelayMs: 500,
-      maxDelayMs: 60_000,
+      maxDelayMs: 600_000,
       jitterRatio: 0.1,
     })
   })

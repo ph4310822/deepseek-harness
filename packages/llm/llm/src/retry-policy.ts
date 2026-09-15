@@ -11,9 +11,9 @@ import z from '@deepseek-ai/schemastery'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
 import { CONTENT_FILTER_CODE, EMPTY_RESPONSE_CODE, REASONING_PASSBACK_CODE } from './error.ts'
 
-const DEFAULT_MAX_RETRIES = 20
+const DEFAULT_MAX_RETRIES = 50
 const DEFAULT_INITIAL_DELAY_MS = 500
-const DEFAULT_MAX_DELAY_MS = 60_000
+const DEFAULT_MAX_DELAY_MS = 600_000
 const DEFAULT_JITTER_RATIO = 0.1
 const DEFAULT_RETRYABLE_CODES = Object.freeze([
   EMPTY_RESPONSE_CODE,
@@ -29,7 +29,7 @@ const DEFAULT_RETRYABLE_CODES = Object.freeze([
 export interface BackoffConfig {
   /** Initial local exponential-backoff delay in milliseconds (default 500). */
   initialDelayMs?: number
-  /** Maximum locally scheduled or accepted provider delay in milliseconds (default 60000). */
+  /** Maximum locally scheduled or accepted provider delay in milliseconds (default 600000). */
   maxDelayMs?: number
   /** Symmetric random multiplier range around one (default 0.1). */
   jitterRatio?: number
@@ -39,7 +39,7 @@ export interface BackoffConfig {
 export interface NormalRetryPolicyConfig {
   /** Retry only configured transient failure codes. */
   mode: 'normal'
-  /** Maximum eligible retries after the first request (default 20). */
+  /** Maximum eligible retries after the first request (default 50). */
   maxRetries?: number
   /** Stable failure codes eligible for this policy. */
   retryableCodes?: string[]
